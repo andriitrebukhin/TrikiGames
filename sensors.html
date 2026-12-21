@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="uk">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Triki — датчики</title>
+<title>Triki sensors</title>
 <style>
   :root { --bg:#0f1512; --card:#18211c; --line:#2a3a31; --fg:#e6f2ea; --dim:#8fa89a; --acc:#4fd171; --warn:#ffc24d; --err:#ff6b6b;
           --x:#ff6b6b; --y:#4fd171; --z:#5ab0ff; }
@@ -21,6 +21,9 @@
   button:hover { border-color:var(--acc); }
   button.primary { background:var(--acc); color:#06210f; border-color:var(--acc); font-weight:600; }
   button.on { background:var(--err); border-color:var(--err); color:#fff; }
+  #lang { display:flex; gap:4px; }
+  #lang button { padding:3px 8px; font-size:12px; color:var(--dim); }
+  #lang button[aria-pressed=true] { color:var(--fg); border-color:var(--acc); }
   label { color:var(--dim); font-size:13px; }
   main { padding:16px 18px; display:grid; grid-template-columns:2fr 1fr; gap:16px; }
   @media (max-width:1000px){ main { grid-template-columns:1fr; } }
@@ -49,65 +52,65 @@
 <body>
 <header>
   <div id="dot"></div>
-  <h1>🧢 Triki — датчики</h1>
-  <div id="status">Натисніть кнопку на Triki, щоб розбудити, потім «Під'єднати».</div>
+  <h1>🧢 <span data-i18n="s_title"></span></h1>
+  <div id="status"></div>
   <span class="stat">🔋 <b id="bat">—</b></span>
-  <span class="stat"><b id="hz">0</b> Гц</span>
-  <label><input type="checkbox" id="any"> усі пристрої</label>
-  <label>🎯 Точність: суворо <input type="range" id="ease" min="1" max="5" step="1"> легко <b id="easeName"></b></label>
-  <button id="recBtn">⏺ Запис CSV</button>
-  <button id="discBtn">Відʼєднати</button>
-  <button id="connBtn" class="primary">Під'єднати Triki</button>
+  <span class="stat"><b id="hz">0</b> <span data-i18n="s_hz"></span></span>
+  <label><input type="checkbox" id="any"> <span data-i18n="s_all"></span></label>
+  <label>🎯 <span data-i18n="precision"></span> <span data-i18n="strict"></span> <input type="range" id="ease" min="1" max="5" step="1"> <span data-i18n="easy"></span> <b id="easeName"></b></label>
+  <button id="recBtn"></button>
+  <button id="discBtn" data-i18n="s_disconnect"></button>
+  <button id="connBtn" class="primary" data-i18n="connect"></button>
+  <div id="lang"></div>
 </header>
 <main>
   <div class="col">
     <section>
-      <h2>Гіроскоп, °/с <span class="legend"><span class="x">● x</span> <span class="y">● y</span> <span class="z">● z</span></span></h2>
+      <h2><span data-i18n="s_gyro"></span> <span class="legend"><span class="x">● x</span> <span class="y">● y</span> <span class="z">● z</span></span></h2>
       <canvas id="cGyro"></canvas>
       <div class="nums" id="nGyro"></div>
     </section>
     <section>
-      <h2>Акселерометр, g <span class="legend"><span class="x">● x</span> <span class="y">● y</span> <span class="z">● z</span></span></h2>
+      <h2><span data-i18n="s_accel"></span> <span class="legend"><span class="x">● x</span> <span class="y">● y</span> <span class="z">● z</span></span></h2>
       <canvas id="cAcc"></canvas>
       <div class="nums" id="nAcc"></div>
     </section>
     <section>
-      <h2>Похідні (не залежать від того, як лежить капсула) <span class="legend"><span class="x">● |a| g</span> <span class="y">● рух без гравітації g</span> <span class="z">● поворот навколо вертикалі /300 °/с</span></span></h2>
+      <h2><span data-i18n="s_derived"></span> <span class="legend"><span class="x">● |a| g</span> <span class="y">● <span data-i18n="s_lin"></span></span> <span class="z">● <span data-i18n="s_yawrate"></span></span></span></h2>
       <canvas id="cDer"></canvas>
     </section>
   </div>
   <div class="col">
     <section>
-      <h2>Кнопка й поза</h2>
-      <div id="btn">кнопка</div>
+      <h2 data-i18n="s_button_pose"></h2>
+      <div id="btn" data-i18n="s_button"></div>
       <div class="kv">
-        <span>Поза</span><b id="pose">—</b>
-        <span>Нахил від «нуля»</span><b id="tilt">—</b>
-        <span>Поворот (накопичений)</span><b id="yaw">—</b>
-        <span>Нерухомо</span><b id="still">—</b>
+        <span data-i18n="s_pose"></span><b id="pose">—</b>
+        <span data-i18n="s_tilt"></span><b id="tilt">—</b>
+        <span data-i18n="s_yaw"></span><b id="yaw">—</b>
+        <span data-i18n="s_still"></span><b id="still">—</b>
       </div>
-      <div style="margin-top:8px"><button id="zeroBtn">Скинути «нуль» і поворот</button></div>
+      <div style="margin-top:8px"><button id="zeroBtn" data-i18n="s_zero"></button></div>
     </section>
     <section>
-      <h2>Жести для гри</h2>
+      <h2 data-i18n="s_gestures"></h2>
       <div class="gest">
         <div class="g" id="gjump"><small id="tjump"></small><span class="n">0</span></div>
         <div class="g" id="gstep"><small id="tstep"></small><span class="n">0</span></div>
         <div class="g" id="gswing"><small id="tswing"></small><span class="n">0</span></div>
-        <div class="g" id="gpress"><small>Натискання кнопки</small><span class="n">0</span></div>
+        <div class="g" id="gpress"><small data-i18n="s_press"></small><span class="n">0</span></div>
       </div>
-      <div style="margin-top:10px" class="hint">Активність</div>
+      <div style="margin-top:10px" class="hint" data-i18n="s_activity"></div>
       <div class="bar"><div id="act"></div></div>
     </section>
     <section>
-      <h2>Останній сирий пакет</h2>
+      <h2 data-i18n="s_raw"></h2>
       <div id="raw">—</div>
     </section>
-    <section class="hint">
-      Закрийте Żappka на телефоні: капсула приймає лише одне зʼєднання.
-    </section>
+    <section class="hint" data-i18n="s_note"></section>
   </div>
 </main>
+<script src="i18n.js"></script>
 <script src="triki.js"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -117,12 +120,17 @@ const gest = new TrikiGestures();
 const counts = { jump:0, step:0, swing:0, press:0 };
 let last = null, dirty = false, rec = null;
 
+// status is kept as [key, vars] so it can be redrawn in another language
+let status = ['s_start'];
+function showStatus(next = status){ status = next; $('status').textContent = tr(...status); }
+function recLabel(){ $('recBtn').textContent = rec ? '⏹ ' + tr('s_save') : '⏺ ' + tr('s_rec'); }
+
 Triki.on('state', s => {
   $('dot').className = s.state;
-  $('status').textContent = {
-    connecting:'Підключаюсь…', connected:`Підключено: ${s.name}. Покрутіть, потрусіть, натисніть!`,
-    reconnecting:`Звʼязок втрачено, пробую ще раз (${s.detail})…`, disconnected:'Відʼєднано. Натисніть кнопку на Triki і «Під\'єднати».',
-  }[s.state] || s.state;
+  showStatus({
+    connecting:['connecting'], connected:['s_connected', { name:s.name }],
+    reconnecting:['s_reconnecting', { n:s.detail }], disconnected:['s_disconnected'],
+  }[s.state]);
 });
 Triki.on('battery', b => $('bat').textContent = b + '%');
 Triki.on('raw', b => { $('raw').textContent = Array.from(b, x => x.toString(16).padStart(2,'0')).join(' ') + `  (${b.length} B)`; });
@@ -136,30 +144,33 @@ Triki.on('frame', f => {
 });
 function applyEase(level){
   gest.setEase(level); localStorage.setItem('trikiEase', gest.level);
-  $('ease').value = gest.level; $('easeName').textContent = TRIKI_EASE[gest.level].name;
+  $('ease').value = gest.level; $('easeName').textContent = tr('ease_'+gest.level);
   const T = gest.T;
-  $('tjump').textContent = `Стрибок (|a| > ${T.jumpPeak.toFixed(2)} g або невагомість < ${T.freefall.toFixed(2)} g)`;
-  $('tstep').textContent = `Крок / тупіт (|a| > ${T.stepPeak.toFixed(2)} g)`;
-  $('tswing').textContent = `Змах мечем (> ${Math.round(T.swing)} °/с)`;
+  $('tjump').textContent = tr('s_jump', { a:T.jumpPeak.toFixed(2), b:T.freefall.toFixed(2) });
+  $('tstep').textContent = tr('s_step', { a:T.stepPeak.toFixed(2) });
+  $('tswing').textContent = tr('s_swing', { a:Math.round(T.swing) });
 }
 $('ease').oninput = e => applyEase(+e.target.value);
-applyEase(gest.level);
+initLang(() => {
+  document.title = tr('s_title'); applyEase(gest.level); showStatus(); recLabel();
+  if (last) $('pose').textContent = tr('pose_' + last.pose);
+});
 function push(arr, v){ arr.push(v); if (arr.length > N) arr.shift(); }
 function bump(type){ counts[type]++; const el = $('g'+type); el.querySelector('.n').textContent = counts[type]; el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 120); }
 
 $('connBtn').onclick = async () => {
   try { await Triki.connect({ any: $('any').checked }); gest.reset(); }
-  catch (e) { if (e.name !== 'NotFoundError') $('status').textContent = 'Помилка: ' + e.message; else $('status').textContent = 'Пристрій не вибрано. Натисніть кнопку на Triki, щоб розбудити, і спробуйте ще раз.'; }
+  catch (e) { showStatus(e.name === 'NotFoundError' ? ['s_none'] : e.name === 'NoBluetoothError' ? ['no_bluetooth'] : ['failed', { msg:e.message }]); }
 };
 $('discBtn').onclick = () => Triki.disconnect();
 $('zeroBtn').onclick = () => gest.setReference(last);
 $('recBtn').onclick = () => {
   const b = $('recBtn');
-  if (!rec) { rec = ['t_ms,gyro_x,gyro_y,gyro_z,acc_x,acc_y,acc_z,button']; b.classList.add('on'); b.textContent = '⏹ Зберегти CSV'; return; }
+  if (!rec) { rec = ['t_ms,gyro_x,gyro_y,gyro_z,acc_x,acc_y,acc_z,button']; b.classList.add('on'); recLabel(); return; }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([rec.join('\n')], { type:'text/csv' }));
   a.download = `triki-${new Date().toISOString().replace(/[:.]/g,'-')}.csv`; a.click();
-  rec = null; b.classList.remove('on'); b.textContent = '⏺ Запис CSV';
+  rec = null; b.classList.remove('on'); recLabel();
 };
 
 const COLORS = ['#ff6b6b', '#4fd171', '#5ab0ff'];
@@ -188,10 +199,10 @@ function draw(){
     chart($('cDer'), hist.der, 1.5, [0, 1]);
     $('nGyro').innerHTML = last.gyro.map((v,i) => `<span class="${'xyz'[i]}">${'xyz'[i]} ${fmt(v,0)}</span>`).join('');
     $('nAcc').innerHTML = last.accel.map((v,i) => `<span class="${'xyz'[i]}">${'xyz'[i]} ${fmt(v,2)}</span>`).join('');
-    $('pose').textContent = last.pose;
+    $('pose').textContent = tr('pose_' + last.pose);
     $('tilt').textContent = gest.tilt.toFixed(0) + '°';
     $('yaw').textContent = gest.yawDeg.toFixed(0) + '°';
-    $('still').textContent = gest.stillFor.toFixed(1) + ' с';
+    $('still').textContent = gest.stillFor.toFixed(1) + ' ' + tr('s_sec');
     $('act').style.width = Math.min(100, gest.activity * 100) + '%';
   }
   requestAnimationFrame(draw);

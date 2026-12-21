@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="uk">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Жабка</title>
+<title>Zhabka</title>
 <style>
   :root { --green:#3fbf5a; --dark:#1f7a35; }
   * { box-sizing:border-box; user-select:none; -webkit-user-select:none; }
@@ -23,6 +23,9 @@
   .ease { font-size:2.4vh; background:#fff; padding:1vh 2.4vw; border-radius:3vh; box-shadow:0 .5vh 0 #0002; display:flex; align-items:center; gap:1.2vw; }
   .ease input { width:22vw; accent-color:var(--green); }
   .ease b { min-width:14vw; }
+  #lang { display:flex; gap:1vw; }
+  #lang button { font-size:2.2vh; background:#fff9; padding:.8vh 1.6vw; border-radius:3vh; }
+  #lang button[aria-pressed=true] { background:var(--dark); color:#fff; }
   .hint { font-size:1.9vh; opacity:.75; max-width:70vw; text-align:center; }
   .hint a { color:var(--dark); }
 
@@ -33,7 +36,7 @@
   #home { font-size:5vh; background:#fff; border-radius:50%; width:9vh; height:9vh; box-shadow:0 .6vh 0 #0002; }
   #trikiHud { font-size:2.4vh; background:#fff9; padding:.6vh 1.5vw; border-radius:3vh; }
 
-  #moveText { position:absolute; top:14vh; width:100%; text-align:center; font-size:10vh; font-weight:800; color:var(--dark); text-shadow:0 .5vh 0 #fff; }
+  #moveText { position:absolute; top:14vh; width:100%; text-align:center; font-size:min(10vh,7vw); font-weight:800; color:var(--dark); text-shadow:0 .5vh 0 #fff; }
   #moveEmoji { position:absolute; top:26vh; width:100%; text-align:center; font-size:8vh; }
   #frogWrap { position:absolute; left:50%; bottom:14vh; width:38vh; height:38vh; margin-left:-19vh; }
   #frog { width:100%; height:100%; }
@@ -64,14 +67,14 @@
   @keyframes dance { from{transform:rotate(-12deg) translateY(0)} to{transform:rotate(12deg) translateY(-4vh)} }
 
   #nc, #fc { position:absolute; inset:0; width:100%; height:100%; touch-action:none; }
-  #calibMsg { position:absolute; inset:0; display:none; flex-direction:column; align-items:center; justify-content:center; gap:3vh; background:#ffffffcc; z-index:5; text-align:center; font-size:6vh; font-weight:800; color:var(--dark); }
+  #calibMsg { position:absolute; inset:0; display:none; flex-direction:column; align-items:center; justify-content:center; gap:3vh; background:#ffffffcc; z-index:5; text-align:center; font-size:min(6vh,5vw); font-weight:800; color:var(--dark); white-space:pre-line; }
   #calibMsg.on { display:flex; }
   #calibMsg .em { font-size:16vh; animation:jump 1s ease-in-out infinite; }
   #calibMsg small { font-size:2.6vh; font-weight:500; opacity:.75; max-width:60vw; }
   #calibBtn { position:absolute; right:2vw; bottom:2vh; z-index:6; font-size:2.2vh; background:#fff; padding:1vh 1.6vw; border-radius:3vh; box-shadow:0 .5vh 0 #0002; display:none; }
   #calibBtn.on { display:block; }
 
-  #celebrate { position:absolute; inset:0; display:none; align-items:center; justify-content:center; font-size:14vh; font-weight:900; color:#fff; text-shadow:0 1vh 0 var(--dark); z-index:30; pointer-events:none; }
+  #celebrate { position:absolute; inset:0; display:none; align-items:center; justify-content:center; text-align:center; font-size:min(14vh,8vw); font-weight:900; color:#fff; text-shadow:0 1vh 0 var(--dark); z-index:30; pointer-events:none; }
   #celebrate.on { display:flex; animation:pop .6s ease-out; }
   @keyframes pop { from{transform:scale(.3)} 70%{transform:scale(1.15)} to{transform:scale(1)} }
   #fx { position:absolute; inset:0; width:100%; height:100%; z-index:25; pointer-events:none; }
@@ -80,18 +83,19 @@
 <body>
 
 <div id="menu" class="screen on">
-  <h1>🐸 Жабка</h1>
+  <h1>🐸 <span data-i18n="title"></span></h1>
   <div class="row">
-    <button class="big" id="goMoves"><span class="em">🕺</span>Повторюй рухи</button>
-    <button class="big" id="goNinja"><span class="em">🍉</span>Ніндзя-жабка</button>
-    <button class="big" id="goFish"><span class="em">🎣</span>Риболовля</button>
+    <button class="big" id="goMoves"><span class="em">🕺</span><span data-i18n="g_moves"></span></button>
+    <button class="big" id="goNinja"><span class="em">🍉</span><span data-i18n="g_ninja"></span></button>
+    <button class="big" id="goFish"><span class="em">🎣</span><span data-i18n="g_fish"></span></button>
   </div>
   <div class="row">
-    <button class="pill" id="trikiBtn">🧢 Під'єднати Triki</button>
-    <label class="ease">🎯 Точність: <span>суворо</span><input type="range" id="ease" min="1" max="5" step="1"><span>легко</span> <b id="easeName"></b></label>
+    <button class="pill" id="trikiBtn"></button>
+    <label class="ease">🎯 <span data-i18n="precision"></span> <span data-i18n="strict"></span><input type="range" id="ease" min="1" max="5" step="1"><span data-i18n="easy"></span> <b id="easeName"></b></label>
   </div>
-  <div class="hint">Натисніть кнопку на Triki, щоб розбудити, і закрийте Żappka на телефоні. «Повторюй рухи» — Triki в кишеню; «Ніндзя» — Triki на меч; «Риболовля» — Triki на палицю-вудочку.<br>
-    Без Triki: пробіл або клік = «зроблено». <a href="sensors.html" target="_blank">Датчики Triki</a></div>
+  <div class="hint"><span data-i18n="hint_1"></span><br>
+    <span data-i18n="hint_2"></span> <a href="sensors.html" target="_blank" data-i18n="sensors"></a></div>
+  <div id="lang"></div>
 </div>
 
 <div id="hud">
@@ -131,16 +135,16 @@
 
 <div id="fish" class="screen"><canvas id="fc"></canvas></div>
 <div id="ninja" class="screen"><canvas id="nc"></canvas>
-  <div id="calibMsg"><div class="em">🗡️</div>Підніми меч прямо вгору<br>і натисни кнопку на Трікі
-    <small>Це для дорослих: так гра дізнається, як Triki прикріплений до меча. Робиться один раз.</small></div>
-  <button id="calibBtn">🗡️ Налаштувати меч</button>
+  <div id="calibMsg"><div class="em">🗡️</div><span data-i18n="calib"></span>
+    <small data-i18n="calib_note"></small></div>
+  <button id="calibBtn">🗡️ <span data-i18n="calib_btn"></span></button>
 </div>
 
 <div id="celebrate"></div>
 <canvas id="fx"></canvas>
 
+<script src="i18n.js"></script>
 <script src="triki.js"></script>
-<script src="voice/voice.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const rand = (a,b) => a + Math.random()*(b-a);
@@ -166,28 +170,26 @@ function sBoing(){ const o=tone(200,0,.35,'sine',.3); o.frequency.exponentialRam
 function sWhoosh(){ const o=tone(1200,0,.15,'sawtooth',.08); o.frequency.exponentialRampToValueAtTime(200, audio().currentTime+.15); }
 
 // ---------- voice ----------
-// Arena-announcer clips from voice/voice.js (made by tools/make_voice.py); falls back to a deep system voice.
-let ukVoice=null, voiceAudio=null, voiceSeq=0;
-function loadVoices(){ ukVoice = speechSynthesis.getVoices().find(x=>/^uk/i.test(x.lang)) || null; }
-if('speechSynthesis' in window){ loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
-function voiceKey(t){ return t.toLowerCase().replace(/[^\p{L}\p{N}\sʼ]/gu,'').split(/\s+/).filter(Boolean).join(' '); }
-// say('text') or say(['first','then this']) — a new call interrupts the previous one
-function say(texts){
-  const list = Array.isArray(texts) ? texts.slice() : [texts], my = ++voiceSeq;
+// Arena-announcer clips voice/<lang>/<key>.wav (made by tools/make_voice.py); if one is missing, a deep system voice reads the text.
+let voiceAudio=null, voiceSeq=0;
+function speak(key, done){
+  if(!('speechSynthesis' in window)) return;
+  const u = new SpeechSynthesisUtterance(spokenText(key));
+  u.lang=LANG_TAGS[lang]; u.rate=.8; u.pitch=.3; u.onend=done;
+  const v=speechSynthesis.getVoices().find(x=>x.lang.toLowerCase().startsWith(lang)); if(v) u.voice=v;
+  speechSynthesis.speak(u);
+}
+// say('v_key') or say(['v_first','v_then']) — a new call interrupts the previous one
+function say(keys){
+  const list = Array.isArray(keys) ? keys.slice() : [keys], my = ++voiceSeq;
   if(voiceAudio){ voiceAudio.pause(); voiceAudio=null; }
   if('speechSynthesis' in window) speechSynthesis.cancel();
   const next = () => {
     if(my!==voiceSeq || !list.length) return;
-    const text = list.shift();
-    const clip = typeof VOICE_CLIPS!=='undefined' && VOICE_CLIPS[voiceKey(text)];
-    if(clip){
-      voiceAudio = new Audio(clip); voiceAudio.onended = next;
-      voiceAudio.play().catch(()=>{});
-    } else if('speechSynthesis' in window){
-      const u = new SpeechSynthesisUtterance(text.replace(/[^\p{L}\p{N}\s!?,.'’ʼ-]/gu,''));
-      u.lang='uk-UA'; if(ukVoice) u.voice=ukVoice; u.rate=.8; u.pitch=.3; u.onend = next;
-      speechSynthesis.speak(u);
-    }
+    const key = list.shift();
+    voiceAudio = new Audio(`voice/${lang}/${key}.wav`); voiceAudio.onended = next;
+    voiceAudio.onerror = () => { if(my===voiceSeq) speak(key, next); };
+    voiceAudio.play().catch(()=>{});
   };
   next();
 }
@@ -221,12 +223,12 @@ const pending = { jump:0, step:0, swing:[], press:0 };
 function trikiLabel(){
   const s = Triki.state, bat = Triki.battery!=null ? ' 🔋'+Triki.battery+'%' : '';
   $('trikiHud').textContent =
-    s==='connected' ? '🧢 Triki'+bat : s==='connecting' ? '🧢 Підключаюсь…' : s==='reconnecting' ? '🧢 Шукаю Triki…' :
-    s==='disconnected' ? '🧢 Triki відʼєднався' : '⌨️ без Triki';
+    s==='connected' ? '🧢 Triki'+bat : s==='connecting' ? '🧢 '+tr('connecting') : s==='reconnecting' ? '🧢 '+tr('searching') :
+    s==='disconnected' ? '🧢 '+tr('disconnected') : '⌨️ '+tr('no_triki');
   const b=$('trikiBtn'); b.classList.toggle('ok', s==='connected');
-  b.textContent = s==='connected' ? "🧢 Triki під'єднано"+bat : s==='connecting' ? '🧢 Підключаюсь…' : "🧢 Під'єднати Triki";
+  b.textContent = s==='connected' ? '🧢 '+tr('connected')+bat : s==='connecting' ? '🧢 '+tr('connecting') : '🧢 '+tr('connect');
 }
-Triki.on('state', s => { trikiLabel(); $('calibBtn').classList.toggle('on', s.state==='connected' && mode==='ninja' && !calibrating); if(s.state==='connected'){ gest.reset(); say('Тріккі на звʼязку!'); } });
+Triki.on('state', s => { trikiLabel(); $('calibBtn').classList.toggle('on', s.state==='connected' && mode==='ninja' && !calibrating); if(s.state==='connected'){ gest.reset(); say('v_connected'); } });
 Triki.on('battery', trikiLabel);
 Triki.on('frame', f => {
   lastFrame = f;
@@ -240,17 +242,16 @@ Triki.on('frame', f => {
 Triki.on('press', () => { if(mode==='ninja' && onSwordButton()) return; pending.press++; });
 $('trikiBtn').onclick = async () => {
   try { await Triki.connect(); }
-  catch(e){ if(e.name!=='NotFoundError') alert('Не вдалося: '+e.message); }
+  catch(e){ if(e.name!=='NotFoundError') alert(e.name==='NoBluetoothError' ? tr('no_bluetooth') : tr('failed',{msg:e.message})); }
 };
-trikiLabel();
 
 // how forgiving the sensors are: 1 strict … 5 very easy (shared with sensors.html via localStorage)
 function applyEase(level){
   gest.setEase(level); localStorage.setItem('trikiEase', gest.level);
-  $('ease').value = gest.level; $('easeName').textContent = TRIKI_EASE[gest.level].name;
+  $('ease').value = gest.level; $('easeName').textContent = tr('ease_'+gest.level);
 }
 $('ease').oninput = e => applyEase(+e.target.value);
-applyEase(gest.level);
+initLang(()=>{ document.title=tr('title'); trikiLabel(); applyEase(gest.level); });
 // how much of a move is needed, scaled by the ease level (counts of 1–2 stay as they are)
 function needOf(m){
   const f = gest.f;
@@ -270,29 +271,29 @@ function clearPending(){ pending.jump=0; pending.step=0; pending.swing.length=0;
 // ---------- MOVES game ----------
 // kind: count (gesture events), spin (degrees), still (seconds), active (seconds), tilt (degrees), press
 const MOVES = [
-  {t:'Стрибни!',            e:'⬆️', a:'a-jump',  kind:'count', ev:'jump', need:1},
-  {t:'Стрибни два рази!',   e:'⬆️⬆️', a:'a-jump', kind:'count', ev:'jump', need:2},
-  {t:'Покрутись!',          e:'🔄', a:'a-spin',  kind:'spin',  need:250},
-  {t:'Потупотій ніжками!',  e:'👣', a:'a-stomp', kind:'count', ev:'step', need:6},
-  {t:'Крок вліво!',         e:'⬅️', a:'a-left',  kind:'count', ev:'step', need:1},
-  {t:'Крок вправо!',        e:'➡️', a:'a-right', kind:'count', ev:'step', need:1},
-  {t:'Присядь!',            e:'⬇️', a:'a-squat', kind:'active', need:.6},
-  {t:'Потанцюй!',           e:'💃', a:'a-dance', kind:'active', need:2.5},
-  {t:'Завмри!',             e:'🧊', a:'a-freeze', kind:'still', need:2.5},
-  {t:'Ляж на підлогу!',     e:'🛌', a:'a-lie',   kind:'tilt',  need:55, then:'up'},
-  {t:'Натисни на Трікі!',   e:'🧢', a:'a-press', kind:'press', need:1, triki:true},
+  {k:'v_mv_jump',            e:'⬆️', a:'a-jump',  kind:'count', ev:'jump', need:1},
+  {k:'v_mv_jump2',   e:'⬆️⬆️', a:'a-jump', kind:'count', ev:'jump', need:2},
+  {k:'v_mv_spin',          e:'🔄', a:'a-spin',  kind:'spin',  need:250},
+  {k:'v_mv_stomp',  e:'👣', a:'a-stomp', kind:'count', ev:'step', need:6},
+  {k:'v_mv_left',         e:'⬅️', a:'a-left',  kind:'count', ev:'step', need:1},
+  {k:'v_mv_right',        e:'➡️', a:'a-right', kind:'count', ev:'step', need:1},
+  {k:'v_mv_squat',            e:'⬇️', a:'a-squat', kind:'active', need:.6},
+  {k:'v_mv_dance',           e:'💃', a:'a-dance', kind:'active', need:2.5},
+  {k:'v_mv_freeze',             e:'🧊', a:'a-freeze', kind:'still', need:2.5},
+  {k:'v_mv_lie',     e:'🛌', a:'a-lie',   kind:'tilt',  need:55, then:'up'},
+  {k:'v_mv_press',   e:'🧢', a:'a-press', kind:'press', need:1, triki:true},
 ];
-const STAND_UP = {t:'А тепер встань!', e:'🧍', a:'a-up', kind:'tilt', need:55};
+const STAND_UP = {k:'v_mv_up', e:'🧍', a:'a-up', kind:'tilt', need:55};
 let mv=null, mvPrev=null, mvProgress=0, mvStart=0, mvState='idle', mvStars=0, mvTimer=null;
 function nextMove(){
   let m;
   if(mv && mv.then==='up' && mvState==='done-ok') m=STAND_UP;
   else m=pick(MOVES.filter(x => x!==mvPrev && (!x.triki || Triki.connected)));
   mvPrev=m; mv=m;
-  $('moveText').textContent=m.t; $('moveEmoji').textContent=m.e;
+  $('moveText').textContent=tr(m.k); $('moveEmoji').textContent=m.e;
   $('frog').className=m.a; mvProgress=0; $('meterFill').style.width='0%';
   mvStart=performance.now(); mvState='go';
-  sBoing(); say(m.t.replace('!',''));
+  sBoing(); say(m.k);
 }
 function tickMoves(dt){
   if(mvState!=='go'){ clearPending(); parentPress=false; return; }
@@ -319,10 +320,10 @@ function tickMoves(dt){
     mvState='done-ok'; addScore(1); mvStars++;
     $('stars').textContent='⭐'.repeat(mvStars%5||5);
     $('frog').className='a-dance';
-    if(mvStars%5===0){ celebrate('СУПЕР! 🏆',true); say('Бездоганна перемога!'); mvTimer=setTimeout(nextMove,3200); }
-    else { const w=pick(['Молодець!','Клас!','Ура!','Супер!','Так тримати!']); celebrate(w); say(w); mvTimer=setTimeout(nextMove,1900); }
+    if(mvStars%5===0){ celebrate(tr('super')+' 🏆',true); say('v_perfect'); mvTimer=setTimeout(nextMove,3200); }
+    else { const w=pick(['v_welldone','v_cool','v_hooray','v_super','v_keepgoing']); celebrate(tr(w)); say(w); mvTimer=setTimeout(nextMove,1900); }
   } else if(t>15){ // no failing for toddlers: just move on
-    mvState='done-skip'; $('frog').className=''; say('Давай інше!'); mvTimer=setTimeout(nextMove,1200);
+    mvState='done-skip'; $('frog').className=''; say('v_another'); mvTimer=setTimeout(nextMove,2400);
   }
 }
 $('moves').addEventListener('pointerdown', ()=>{ parentPress=true; });
@@ -344,8 +345,8 @@ function slice(f, dir=1){
   for(const s of [-1,1]) halves.push({x:f.x+s*f.r*.3,y:f.y,vx:f.vx/60+s*3,vy:-3,r:f.r,e:f.e,rot:f.rot,vr:s*.08,life:1,side:s});
   for(let i=0;i<18;i++) juice.push({x:f.x,y:f.y,vx:rand(-7,7),vy:rand(-8,3),life:1,c:JUICE[f.e]||'#ff6',s:rand(5,12)});
   trail.push({x1:f.x-f.r*1.8*dir,y1:f.y-f.r*1.3,x2:f.x+f.r*1.8*dir,y2:f.y+f.r*1.3,life:1});
-  if(score%10===0){ celebrate('🥷 ФРУТАЛІТІ!', true); say('Фруталіті!'); }
-  else if(Math.random()<.3) say(pick(['Бах!','Клас!','Ням!','Ура!']));
+  if(score%10===0){ celebrate('🥷 '+tr('fruitality'), true); say('v_fruitality'); }
+  else if(Math.random()<.3) say(pick(['v_bang','v_cool','v_yum','v_hooray']));
 }
 function sliceVisible(n){
   const H=innerHeight;
@@ -449,7 +450,7 @@ function drawSword(W, H){
 }
 function startCalibration(){
   calibrating = true; $('calibMsg').classList.add('on'); $('calibBtn').classList.remove('on');
-  say('Підніми меч прямо вгору і натисни кнопку');
+  say('v_calib');
 }
 function finishCalibration(){
   if(!lastFrame) return;
@@ -457,7 +458,7 @@ function finishCalibration(){
   localStorage.setItem('trikiSwordAxis', JSON.stringify(swordAxis));
   calibrating = false; $('calibMsg').classList.remove('on'); $('calibBtn').classList.add('on');
   sword.x = .5; sword.segs.length = 0; sword.hist.length = 0;
-  sChime(); say('Готово! Цілься і махай мечем!');
+  sChime(); say('v_calib_done');
 }
 // Triki button in ninja: finish calibration, or re-centre the pointer. Returns true if consumed.
 function onSwordButton(){
@@ -482,9 +483,9 @@ addEventListener('pointerup', ()=>ptr=null);
 const fc=$('fc'), fctx=fc.getContext('2d');
 const WATER=.45; // water line, fraction of screen height
 const CATCHES=[
-  {e:'🐟',n:'Рибка',w:5}, {e:'🐠',n:'Тропічна рибка',w:4}, {e:'🐡',n:'Риба-їжак',w:3}, {e:'🦀',n:'Краб',w:2},
-  {e:'🐙',n:'Восьминіг',w:2}, {e:'🐢',n:'Черепаха',w:2}, {e:'🦈',n:'Акула',w:1,big:true}, {e:'🐳',n:'Кит',w:1,big:true},
-  {e:'👢',n:'Чобіт',w:1,funny:true},
+  {e:'🐟',n:'c_fish',w:5}, {e:'🐠',n:'c_tropical',w:4}, {e:'🐡',n:'c_puffer',w:3}, {e:'🦀',n:'c_crab',w:2},
+  {e:'🐙',n:'c_octopus',w:2}, {e:'🐢',n:'c_turtle',w:2}, {e:'🦈',n:'c_shark',w:1,big:true}, {e:'🐳',n:'c_whale',w:1,big:true},
+  {e:'👢',n:'c_boot',w:1,funny:true},
 ];
 const fish={state:'ready', t:0, clock:0, bob:null, item:null, reel:0, reelTick:0, ripples:[], shadows:[], caught:[], fly:null};
 function resizeF(){ fc.width=innerWidth*devicePixelRatio; fc.height=innerHeight*devicePixelRatio; }
@@ -499,7 +500,7 @@ function splash(x,y,n=3){ for(let i=0;i<n;i++) fish.ripples.push({x,y,r:6+i*14,l
 function fishStart(){
   Object.assign(fish,{state:'ready', t:0, bob:null, item:null, fly:null, ripples:[], caught:[]});
   fish.shadows=Array.from({length:5},()=>({x:rand(.4,.95),y:rand(WATER+.12,.9),vx:rand(-.05,.05),vy:rand(-.02,.02),s:rand(.7,1.3)}));
-  say(['Риболовля!','Закидай вудочку!']);
+  say(['v_fishing','v_cast']);
 }
 function fishCast(strength){
   const W=innerWidth, H=innerHeight, tip=rodTip(W,H);
@@ -507,7 +508,7 @@ function fishCast(strength){
   fish.bob={sx:tip.x, sy:tip.y, x:tip.x, y:tip.y, tx:W*Math.min(.92,.45+.42*k+rand(0,.05)), ty:H*rand(.6,.82), p:0};
   fish.state='flying'; sWhoosh();
 }
-function fishHook(){ fish.state='reeling'; fish.item=pickCatch(); fish.reel=0; fish.reelTick=0; sBoing(); say('Крути котушку!'); }
+function fishHook(){ fish.state='reeling'; fish.item=pickCatch(); fish.reel=0; fish.reelTick=0; sBoing(); say('v_reel'); }
 function fishReel(deg){ // from Triki frames (degrees turned) and from button / keys
   if(fish.state!=='reeling') return;
   fish.reel+=deg;
@@ -519,15 +520,15 @@ function fishCaught(){
   fish.state='caught'; fish.t=3; fish.fly={x:b.x, y:b.y, p:0};
   splash(b.x,b.y,4); sPlop();
   addScore(it.big?3:1); fish.caught.push(it.e);
-  celebrate(it.e+' '+it.n+'!', !!it.big);
-  say(it.big?'Вау, великий улов!':it.funny?'Ха-ха, чобіт!':'Є! Спіймали рибку!');
+  celebrate(it.e+' '+tr(it.n)+'!', !!it.big);
+  say(it.big?'v_bigcatch':it.funny?'v_boot':'v_caught');
 }
 function sFail(){ [392,330,262].forEach((f,i)=>tone(f,i*.16,.22,'triangle',.2)); }
-function fishEscape(){ fish.state='escaped'; fish.t=2.4; splash(fish.bob.x,fish.bob.y,2); sFail(); say('Ой, втекла! Закидай ще!'); }
+function fishEscape(){ fish.state='escaped'; fish.t=2.4; splash(fish.bob.x,fish.bob.y,2); sFail(); say('v_escaped'); }
 // struck before the bite: the fish gets scared and swims away — a miss
 function fishEarly(){
   const W=innerWidth, H=innerHeight, b=fish.bob;
-  fish.state='early'; fish.t=2.6; splash(b.x,b.y,3); sFail(); say('Зарано! Рибка злякалась!');
+  fish.state='early'; fish.t=2.6; splash(b.x,b.y,3); sFail(); say('v_early');
   const s=fish.shadows.reduce((m,s)=>!m||Math.hypot(s.x*W-b.x,s.y*H-b.y)<Math.hypot(m.x*W-b.x,m.y*H-b.y)?s:m,null);
   if(s){ s.flee=true; s.vx=(s.x*W>=b.x?1:-1)*.5; s.vy=rand(.05,.1); }
 }
@@ -549,7 +550,7 @@ function tickFish(dt){
     case 'waiting':
       fish.t-=dt; fish.since+=dt;
       if((swing||tap) && fish.since>.6){ fishEarly(); break; } // ignore the wobble right after the cast
-      if(fish.t<=0){ fish.state='bite'; fish.t=5/gest.f; sBite(); say('Клює! Тягни!'); splash(b.x,b.y,2); }
+      if(fish.t<=0){ fish.state='bite'; fish.t=5/gest.f; sBite(); say('v_bite'); splash(b.x,b.y,2); }
       break;
     case 'bite':
       fish.t-=dt;
@@ -566,7 +567,7 @@ function tickFish(dt){
     case 'caught': case 'escaped': case 'early':
       fish.t-=dt;
       if(fish.fly) fish.fly.p=Math.min(1,fish.fly.p+dt/.9);
-      if(fish.t<=0){ fish.state='ready'; fish.bob=null; fish.fly=null; for(const s of fish.shadows) if(s.flee){ s.flee=false; s.vx=rand(-.05,.05); s.vy=rand(-.02,.02); } say('Закидай вудочку!'); }
+      if(fish.t<=0){ fish.state='ready'; fish.bob=null; fish.fly=null; for(const s of fish.shadows) if(s.flee){ s.flee=false; s.vx=rand(-.05,.05); s.vy=rand(-.02,.02); } say('v_cast'); }
       break;
   }
   clearPending(); parentPress=false;
@@ -654,7 +655,7 @@ function drawFish(W,H){
   fish.caught.slice(-16).forEach((e,i)=>g.fillText(e,W*.04+i*H*.055,H*.95));
 
   // hint
-  const hint={ready:'🎣 Закидай вудочку!', waiting:'Чекаємо… 🤫', bite:'❗ Клює! Тягни!', reeling:'🔄 Крути котушку!', escaped:'Втекла 🙈', early:'❌ Зарано! Рибка злякалась'}[fish.state];
+  const hint={ready:'🎣 '+tr('v_cast'), waiting:tr('f_waiting')+' 🤫', bite:'❗ '+tr('v_bite'), reeling:'🔄 '+tr('v_reel'), escaped:tr('f_escaped')+' 🙈', early:'❌ '+tr('v_early')}[fish.state];
   if(hint){
     let fs=H*.065; g.font=`800 ${fs}px ui-rounded, system-ui, sans-serif`;
     const tw=g.measureText(hint).width; if(tw>W*.92){ fs*=W*.92/tw; g.font=`800 ${fs}px ui-rounded, system-ui, sans-serif`; } // fit narrow windows
@@ -677,14 +678,14 @@ function startGame(m){
   mode=m; show(m); trikiLabel();
   if(m==='moves'){
     mv=null; mvStars=0; mvState='idle'; $('stars').textContent=''; $('moveText').textContent=''; $('moveEmoji').textContent=''; $('frog').className='';
-    say(Triki.connected?'Поклади Тріккі в кишеню і повторюй за жабкою!':'Повторюй за жабкою!'); mvTimer=setTimeout(nextMove,2600);
+    say(Triki.connected?'v_pocket':'v_follow'); mvTimer=setTimeout(nextMove, Triki.connected?4300:2600);
   }
   if(m==='fish') fishStart();
   if(m==='ninja'){
     fruits=[];halves=[];juice=[];trail=[]; spawnT=1; sword.x=.5; sword.segs.length=0; sword.hist.length=0;
     calibrating=false; $('calibMsg').classList.remove('on'); $('calibBtn').classList.toggle('on', Triki.connected);
     if(Triki.connected && !swordAxis) startCalibration();
-    else say(['Раунд один. Бій!', Triki.connected?'Цілься і махай мечем!':'Розрубуй фрукти!']);
+    else say(['v_round', Triki.connected?'v_aim':'v_slice']);
   }
 }
 $('goMoves').onclick=()=>startGame('moves');

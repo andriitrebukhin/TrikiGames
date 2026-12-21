@@ -6,7 +6,7 @@ Active browser games for toddlers, controlled by the **Żabka Triki** capsule: a
 
 **▶️ Play: https://andrii.is-a.dev/TrikiGames/** (Google Chrome)
 
-The game's text and voice are in Ukrainian.
+The game speaks **English, Ukrainian and Polish**. It follows your browser's language; you can switch at the bottom of the menu.
 
 ## Games
 
@@ -24,11 +24,11 @@ You can also play without Triki, using the space bar, clicks or the mouse.
 
 1. Open the game in **Google Chrome** on a computer or an Android device. Safari and iPhone don't support Web Bluetooth.
 2. Close the Żappka app on your phone: Triki accepts only one connection at a time.
-3. Press the button on Triki to wake it up, click **🧢 Під'єднати Triki** (Connect Triki) and pick it from Chrome's list.
+3. Press the button on Triki to wake it up, click **🧢 Connect Triki** and pick it from Chrome's list.
 
-**Precision.** The **🎯 Точність** slider in the menu has five levels, from strict to very easy. For the youngest players, move it to the right.
+**Precision.** The **🎯 Precision** slider in the menu has five levels, from strict to very easy. For the youngest players, move it to the right.
 
-**Sword setup.** The first time you play Ninja frog with Triki, the game asks you to point the sword straight up and press the Triki button. If you re-attach Triki, click **🗡️ Налаштувати меч** (Set up the sword). During the game, the Triki button moves the pointer back to the centre.
+**Sword setup.** The first time you play Ninja frog with Triki, the game asks you to point the sword straight up and press the Triki button. If you re-attach Triki, click **🗡️ Set up the sword**. During the game, the Triki button moves the pointer back to the centre.
 
 **Sensor viewer.** [sensors.html](https://andrii.is-a.dev/TrikiGames/sensors.html) shows live gyroscope and accelerometer charts, the button and detected gestures, and can record CSV files.
 
@@ -36,15 +36,15 @@ You can also play without Triki, using the space bar, clicks or the mouse.
 
 These are plain static files with no build step. Download the repository and open `index.html` in Chrome.
 
-### Voice
+### Texts and voice
 
-The clips use the macOS Ukrainian voice, processed to sound lower. To change the phrases or the sound, edit `tools/make_voice.py` and run this on a Mac:
+All texts are in `i18n.js`. The voice clips use the macOS voices, processed to sound lower. After changing a spoken phrase (the `v_…` keys) or the sound settings in `tools/make_voice.py`, run this on a Mac:
 
 ```bash
 tools/make_voice.command
 ```
 
-The first run creates `tools/.venv` and installs numpy there.
+Add `en`, `uk` or `pl` to regenerate only one language. The first run creates `tools/.venv` and installs numpy there.
 
 ## License
 

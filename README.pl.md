@@ -6,7 +6,7 @@ Ruchowe gry przeglądarkowe dla maluchów, sterowane kapslem **Żabka Triki**: k
 
 **▶️ Zagraj: https://andrii.is-a.dev/TrikiGames/** (Google Chrome)
 
-Teksty i głos w grze są po ukraińsku.
+Gra mówi **po polsku, angielsku i ukraińsku**. Język jest wybierany według ustawień przeglądarki, a zmienić go można na dole menu.
 
 ## Gry
 
@@ -24,11 +24,11 @@ Można też grać bez Triki: spacją, kliknięciem lub myszką.
 
 1. Otwórz grę w **Google Chrome** na komputerze lub urządzeniu z Androidem. Safari i iPhone nie obsługują Web Bluetooth.
 2. Zamknij aplikację Żappka na telefonie: Triki przyjmuje tylko jedno połączenie naraz.
-3. Naciśnij przycisk na Triki, żeby go wybudzić, potem kliknij **🧢 Під'єднати Triki** (Połącz Triki) i wybierz go z listy w Chrome.
+3. Naciśnij przycisk na Triki, żeby go wybudzić, potem kliknij **🧢 Połącz Triki** i wybierz go z listy w Chrome.
 
-**Dokładność.** Suwak **🎯 Точність** w menu ma pięć poziomów, od surowego do bardzo łatwego. Dla najmłodszych przesuń go w prawo.
+**Dokładność.** Suwak **🎯 Dokładność** w menu ma pięć poziomów, od surowego do bardzo łatwego. Dla najmłodszych przesuń go w prawo.
 
-**Ustawienie miecza.** Przy pierwszej grze w ninja z Triki gra poprosi o skierowanie miecza prosto w górę i naciśnięcie przycisku na Triki. Po ponownym przymocowaniu Triki kliknij **🗡️ Налаштувати меч** (Ustaw miecz). W trakcie gry przycisk na Triki przywraca celownik na środek.
+**Ustawienie miecza.** Przy pierwszej grze w ninja z Triki gra poprosi o skierowanie miecza prosto w górę i naciśnięcie przycisku na Triki. Po ponownym przymocowaniu Triki kliknij **🗡️ Ustaw miecz**. W trakcie gry przycisk na Triki przywraca celownik na środek.
 
 **Podgląd czujników.** [sensors.html](https://andrii.is-a.dev/TrikiGames/sensors.html) pokazuje na żywo wykresy żyroskopu i akcelerometru, przycisk oraz rozpoznane gesty, a także zapisuje pliki CSV.
 
@@ -36,15 +36,15 @@ Można też grać bez Triki: spacją, kliknięciem lub myszką.
 
 To zwykłe pliki statyczne, niczego nie trzeba budować. Pobierz repozytorium i otwórz `index.html` w Chrome.
 
-### Głos
+### Teksty i głos
 
-Nagrania powstały z ukraińskiego głosu systemu macOS, przetworzonego tak, żeby brzmiał niżej. Aby zmienić frazy lub brzmienie, edytuj `tools/make_voice.py` i uruchom na Macu:
+Wszystkie teksty są w pliku `i18n.js`. Nagrania powstały z głosów systemu macOS, przetworzonych tak, żeby brzmiały niżej. Po zmianie wypowiadanej frazy (klucze `v_…`) lub ustawień dźwięku w `tools/make_voice.py` uruchom na Macu:
 
 ```bash
 tools/make_voice.command
 ```
 
-Pierwsze uruchomienie utworzy `tools/.venv` i zainstaluje tam numpy.
+Dodaj `pl`, `en` lub `uk`, aby nagrać tylko jeden język. Pierwsze uruchomienie utworzy `tools/.venv` i zainstaluje tam numpy.
 
 ## Licencja
 

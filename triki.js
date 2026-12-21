@@ -21,7 +21,7 @@ const Triki = (() => {
   function setState(s, detail) { state = s; emit('state', { state: s, detail, name: device?.name }); }
 
   async function connect({ any = false } = {}) {
-    if (!navigator.bluetooth) throw new Error('Bluetooth у браузері недоступний — відкрийте в Google Chrome');
+    if (!navigator.bluetooth) throw Object.assign(new Error('Web Bluetooth is not available'), { name: 'NoBluetoothError' });
     const optionalServices = [NUS, 'battery_service'];
     const opts = any
       ? { acceptAllDevices: true, optionalServices }
@@ -136,8 +136,8 @@ const Triki = (() => {
 
   function pose(a) {
     const i = [0, 1, 2].reduce((m, k) => Math.abs(a[k]) > Math.abs(a[m]) ? k : m, 0);
-    if (Math.abs(a[i]) < 0.7) return 'під кутом';
-    return [['лівий бік', 'правий бік'], ['назад', 'вперед'], ['лого вниз', 'лого вгору']][i][a[i] > 0 ? 1 : 0];
+    if (Math.abs(a[i]) < 0.7) return 'tilted';
+    return [['left', 'right'], ['back', 'forward'], ['down', 'up']][i][a[i] > 0 ? 1 : 0];
   }
 
   return {
@@ -152,13 +152,13 @@ const Triki = (() => {
 })();
 
 // Gesture detector on top of Triki frames. Shared by the game and the sensor viewer.
-// "Ease" levels: 1 = strict … 3 = normal … 5 = very easy. Lower factor = smaller thresholds = easier.
+// "Ease" levels: 1 = strict … 3 = normal … 5 = very easy. Lower factor = smaller thresholds = easier. Names are in i18n.js.
 const TRIKI_EASE = {
-  1: { f: 1.3,  name: 'суворо' },
-  2: { f: 1.15, name: 'трохи суворіше' },
-  3: { f: 1.0,  name: 'звичайно' },
-  4: { f: 0.8,  name: 'легко' },
-  5: { f: 0.6,  name: 'дуже легко' },
+  1: { f: 1.3 },
+  2: { f: 1.15 },
+  3: { f: 1.0 },
+  4: { f: 0.8 },
+  5: { f: 0.6 },
 };
 function trikiEaseLevel() { try { const v = +localStorage.getItem('trikiEase'); return TRIKI_EASE[v] ? v : 3; } catch { return 3; } }
 
