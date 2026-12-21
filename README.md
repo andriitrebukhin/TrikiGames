@@ -1,59 +1,53 @@
-# 🐸 Жабка
+# 🐸 Zhabka
 
-Рухливі браузерні ігри для малюків, якими керує капсула **Żabka Triki** (кришечка з гіроскопом, акселерометром і кнопкою, що підключається по Bluetooth). Без акаунтів, без встановлення: відкрили сторінку в Chrome, під'єднали Triki — граєте.
+**English** · [Українська](README.uk.md) · [Polski](README.pl.md)
 
-**▶️ Грати: https://andrii.is-a.dev/TrikiGames/** (Google Chrome)
+Active browser games for toddlers, controlled by the **Żabka Triki** capsule: a bottle-cap-sized Bluetooth controller with a gyroscope, an accelerometer and a button. No accounts and nothing to install: open the page in Chrome, connect Triki and play.
 
-*English summary below.*
+**▶️ Play: https://andrii.is-a.dev/TrikiGames/** (Google Chrome)
 
-## Ігри
+The game's text and voice are in Ukrainian.
 
-| Гра | Де Triki | Що робити |
+## Games
+
+| Game | Where Triki goes | What to do |
 |---|---|---|
-| 🕺 **Повторюй рухи** | у кишені | жабка показує рух («Стрибни!», «Покрутись!», «Завмри!», «Ляж на підлогу!»…), дитина повторює, а смужка заповнюється |
-| 🍉 **Ніндзя-жабка** | примотаний до меча | на екрані видно приціл меча: цілишся й розрубуєш фрукти змахом |
-| 🎣 **Риболовля** | на палиці-вудочці | закидаєш змахом, чекаєш, поки клюне, підсікаєш і крутиш котушку |
+| 🕺 **Repeat the moves** | in a pocket | The frog shows a move (jump, spin, freeze, lie down…) and the child repeats it to fill the bar |
+| 🍉 **Ninja frog** | taped to a toy sword | Aim with the on-screen sword pointer and slice fruit with a swing |
+| 🎣 **Fishing** | taped to a stick | Swing to cast, wait for a bite, jerk to hook the fish, then turn Triki to reel it in |
 
-Програшів немає: якщо рух не вийшов, гра просто пропонує інший. За кожен рух чи улов — зірочки, конфеті й похвала низьким голосом «диктора арени».
+There is no game over. If a move doesn't work out, the game offers another one; if a fish gets away, just cast again. Successes earn stars, confetti and praise from a deep announcer voice.
 
-Без Triki теж можна грати: пробіл, клік або мишка зараховують дію.
+You can also play without Triki, using the space bar, clicks or the mouse.
 
-## Як грати
+## How to play
 
-1. Відкрийте гру в **Google Chrome** (на Mac, Windows, Android або ChromeOS; Safari й iPhone не підтримують Web Bluetooth).
-2. Закрийте застосунок Żappka на телефоні: капсула приймає лише одне підключення.
-3. Натисніть кнопку на Triki, щоб він прокинувся, потім «🧢 Під'єднати Triki» і виберіть його в списку Chrome.
+1. Open the game in **Google Chrome** on a computer or an Android device. Safari and iPhone don't support Web Bluetooth.
+2. Close the Żappka app on your phone: Triki accepts only one connection at a time.
+3. Press the button on Triki to wake it up, click **🧢 Під'єднати Triki** (Connect Triki) and pick it from Chrome's list.
 
-**🎯 Точність** у меню робить датчики суворішими або поблажливішими (5 рівнів). Для найменших ставте «легко».
+**Precision.** The **🎯 Точність** slider in the menu has five levels, from strict to very easy. For the youngest players, move it to the right.
 
-**Меч у ніндзі** налаштовується один раз: гра попросить підняти меч прямо вгору й натиснути кнопку на Triki. Якщо Triki переклеїли — «🗡️ Налаштувати меч». Кнопка на Triki під час гри повертає приціл у центр.
+**Sword setup.** The first time you play Ninja frog with Triki, the game asks you to point the sword straight up and press the Triki button. If you re-attach Triki, click **🗡️ Налаштувати меч** (Set up the sword). During the game, the Triki button moves the pointer back to the centre.
 
-**Датчики Triki** (`sensors.html`) показують живі графіки гіроскопа й акселерометра, кнопку, позу, жести й уміють записувати CSV — зручно, щоб підлаштувати пороги.
+**Sensor viewer.** [sensors.html](https://andrii.is-a.dev/TrikiGames/sensors.html) shows live gyroscope and accelerometer charts, the button and detected gestures, and can record CSV files.
 
-## Локально
+## Running locally
 
-Це звичайні статичні файли, збирати нічого не треба: відкрийте `index.html` у Chrome. Файли мають лежати разом (`triki.js`, `voice/`).
+These are plain static files with no build step. Download the repository and open `index.html` in Chrome.
 
-### Голос
+### Voice
 
-Фрази озвучені стандартним українським голосом macOS (Lesya), перетвореним на низький чоловічий голос: зниження тону зі збереженням дикції (PSOLA), трохи нижчий тембр, легке перевантаження й реверберація. Щоб змінити фрази чи звучання, відредагуйте `tools/make_voice.py` і запустіть на Mac:
+The clips use the macOS Ukrainian voice, processed to sound lower. To change the phrases or the sound, edit `tools/make_voice.py` and run this on a Mac:
 
 ```bash
 tools/make_voice.command
 ```
 
-(перший запуск створить `tools/.venv` з numpy).
+The first run creates `tools/.venv` and installs numpy there.
 
-## Протокол Triki (коротко)
+## License
 
-Сервіс Nordic UART `6E400001-B5A3-F393-E0A9-E50E24DCCA9E`. Увімкнути notify на `…0003`, записати в `…0002` команду START `20 10 00 D0 07 34 00 03` (±16 g, ±2000 °/с, 52 Гц). Кадри по 14 байтів починаються з `0x22`: байт 1 біт 0 — кнопка, далі гіроскоп x,y,z (int16 LE ÷ 14.286 → °/с) і акселерометр x,y,z (int16 LE ÷ 2048 → g). Реалізація — `triki.js`.
+[MIT](LICENSE)
 
----
-
-## English summary
-
-**Zhabka** ("little frog") is a set of toddler motion games for the browser, controlled by the **Żabka Triki** BLE capsule via Web Bluetooth (Chrome). Repeat-the-move (capsule in a pocket), a fruit-ninja with an on-screen sword pointer (capsule on a toy sword), and a fishing game (cast, wait for the bite, strike, reel). No accounts, no install, keyboard/mouse fallback, adjustable sensor precision. Plain static files — play at https://andrii.is-a.dev/TrikiGames/ or open `index.html` in Chrome.
-
----
-
-Неофіційний проєкт, не пов'язаний із Żabka Polska. «Żabka» і «Triki» — їхні торгові марки. Голосові записи створено системним голосом macOS.
+This is an unofficial project, not affiliated with Żabka Polska. "Żabka" and "Triki" are trademarks of their owner.
