@@ -2,7 +2,7 @@
 
 Рухливі браузерні ігри для малюків, якими керує капсула **Żabka Triki** (кришечка з гіроскопом, акселерометром і кнопкою, що підключається по Bluetooth). Без акаунтів, без встановлення: відкрили сторінку в Chrome, під'єднали Triki — граєте.
 
-**▶️ Грати: https://andriitrebukhin.github.io/TrikiGames/** (Google Chrome)
+**▶️ Грати: https://andrii.is-a.dev/TrikiGames/** (Google Chrome)
 
 *English summary below.*
 
@@ -52,7 +52,7 @@ tools/make_voice.command
 
 ## English summary
 
-**Zhabka** ("little frog") is a set of toddler motion games for the browser, controlled by the **Żabka Triki** BLE capsule via Web Bluetooth (Chrome). Repeat-the-move (capsule in a pocket), a fruit-ninja with an on-screen sword pointer (capsule on a toy sword), and a fishing game (cast, wait for the bite, strike, reel). No accounts, no install, keyboard/mouse fallback, adjustable sensor precision. Plain static files — play at https://andriitrebukhin.github.io/TrikiGames/ or open `index.html` in Chrome.
+**Zhabka** ("little frog") is a set of toddler motion games for the browser, controlled by the **Żabka Triki** BLE capsule via Web Bluetooth (Chrome). Repeat-the-move (capsule in a pocket), a fruit-ninja with an on-screen sword pointer (capsule on a toy sword), and a fishing game (cast, wait for the bite, strike, reel). No accounts, no install, keyboard/mouse fallback, adjustable sensor precision. Plain static files — play at https://andrii.is-a.dev/TrikiGames/ or open `index.html` in Chrome.
 
 ---
 
