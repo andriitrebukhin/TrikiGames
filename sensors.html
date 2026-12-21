@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Triki — датчики</title>
+<style>
+  :root { --bg:#0f1512; --card:#18211c; --line:#2a3a31; --fg:#e6f2ea; --dim:#8fa89a; --acc:#4fd171; --warn:#ffc24d; --err:#ff6b6b;
+          --x:#ff6b6b; --y:#4fd171; --z:#5ab0ff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.4 system-ui, -apple-system, sans-serif; }
+  header { position:sticky; top:0; z-index:5; display:flex; gap:14px; align-items:center; flex-wrap:wrap; padding:12px 18px; background:#0b100dee; border-bottom:1px solid var(--line); backdrop-filter:blur(6px); }
+  header h1 { font-size:18px; margin:0; }
+  #dot { width:10px; height:10px; border-radius:50%; background:var(--err); }
+  #dot.connected { background:var(--acc); box-shadow:0 0 8px var(--acc); }
+  #dot.connecting, #dot.reconnecting { background:var(--warn); }
+  #status { flex:1; color:var(--dim); min-width:200px; }
+  .stat { font-variant-numeric:tabular-nums; color:var(--dim); }
+  .stat b { color:var(--fg); }
+  button { font:inherit; color:var(--fg); background:#223029; border:1px solid var(--line); border-radius:8px; padding:6px 12px; cursor:pointer; }
+  button:hover { border-color:var(--acc); }
+  button.primary { background:var(--acc); color:#06210f; border-color:var(--acc); font-weight:600; }
+  button.on { background:var(--err); border-color:var(--err); color:#fff; }
+  label { color:var(--dim); font-size:13px; }
+  main { padding:16px 18px; display:grid; grid-template-columns:2fr 1fr; gap:16px; }
+  @media (max-width:1000px){ main { grid-template-columns:1fr; } }
+  section { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; }
+  section h2 { font-size:13px; margin:0 0 8px; color:var(--dim); text-transform:uppercase; letter-spacing:.06em; display:flex; gap:12px; align-items:baseline; }
+  section h2 .legend { text-transform:none; letter-spacing:0; font-weight:400; }
+  .col { display:grid; gap:16px; align-content:start; }
+  canvas { width:100%; height:180px; display:block; background:#0b100d; border-radius:6px; }
+  .nums { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:8px; font-family:ui-monospace,Menlo,monospace; font-size:13px; font-variant-numeric:tabular-nums; }
+  .x{color:var(--x)} .y{color:var(--y)} .z{color:var(--z)}
+  #btn { width:90px; height:90px; border-radius:50%; margin:6px auto; background:#223029; border:4px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:13px; color:var(--dim); transition:.08s; }
+  #btn.down { background:var(--acc); color:#06210f; border-color:#bff5cc; transform:scale(.93); font-weight:700; }
+  .kv { display:grid; grid-template-columns:auto 1fr; gap:4px 12px; font-variant-numeric:tabular-nums; }
+  .kv span:nth-child(odd) { color:var(--dim); }
+  .gest { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .g { background:#121a15; border:1px solid var(--line); border-radius:10px; padding:8px 10px; transition:background .4s; }
+  .g.flash { background:#2f7a43; transition:none; }
+  .g .n { font-size:22px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .g small { color:var(--dim); display:block; }
+  .bar { height:8px; background:#0b100d; border-radius:4px; overflow:hidden; margin-top:4px; }
+  .bar div { height:100%; width:0; background:linear-gradient(90deg,var(--acc),var(--warn)); }
+  #raw { font-family:ui-monospace,Menlo,monospace; font-size:12px; color:var(--dim); word-break:break-all; min-height:3em; }
+  .hint { color:var(--dim); font-size:13px; }
+</style>
+</head>
+<body>
+<header>
+  <div id="dot"></div>
+  <h1>🧢 Triki — датчики</h1>
+  <div id="status">Натисніть кнопку на Triki, щоб розбудити, потім «Під'єднати».</div>
+  <span class="stat">🔋 <b id="bat">—</b></span>
+  <span class="stat"><b id="hz">0</b> Гц</span>
+  <label><input type="checkbox" id="any"> усі пристрої</label>
+  <label>🎯 Точність: суворо <input type="range" id="ease" min="1" max="5" step="1"> легко <b id="easeName"></b></label>
+  <button id="recBtn">⏺ Запис CSV</button>
+  <button id="discBtn">Відʼєднати</button>
+  <button id="connBtn" class="primary">Під'єднати Triki</button>
+</header>
+<main>
+  <div class="col">
+    <section>
+      <h2>Гіроскоп, °/с <span class="legend"><span class="x">● x</span> <span class="y">● y</span> <span class="z">● z</span></span></h2>
+      <canvas id="cGyro"></canvas>
+      <div class="nums" id="nGyro"></div>
+    </section>
+    <section>
+      <h2>Акселерометр, g <span class="legend"><span class="x">● x</span> <span class="y">● y</span> <span class="z">● z</span></span></h2>
+      <canvas id="cAcc"></canvas>
+      <div class="nums" id="nAcc"></div>
+    </section>
+    <section>
+      <h2>Похідні (не залежать від того, як лежить капсула) <span class="legend"><span class="x">● |a| g</span> <span class="y">● рух без гравітації g</span> <span class="z">● поворот навколо вертикалі /300 °/с</span></span></h2>
+      <canvas id="cDer"></canvas>
+    </section>
+  </div>
+  <div class="col">
+    <section>
+      <h2>Кнопка й поза</h2>
+      <div id="btn">кнопка</div>
+      <div class="kv">
+        <span>Поза</span><b id="pose">—</b>
+        <span>Нахил від «нуля»</span><b id="tilt">—</b>
+        <span>Поворот (накопичений)</span><b id="yaw">—</b>
+        <span>Нерухомо</span><b id="still">—</b>
+      </div>
+      <div style="margin-top:8px"><button id="zeroBtn">Скинути «нуль» і поворот</button></div>
+    </section>
+    <section>
+      <h2>Жести для гри</h2>
+      <div class="gest">
+        <div class="g" id="gjump"><small id="tjump"></small><span class="n">0</span></div>
+        <div class="g" id="gstep"><small id="tstep"></small><span class="n">0</span></div>
+        <div class="g" id="gswing"><small id="tswing"></small><span class="n">0</span></div>
+        <div class="g" id="gpress"><small>Натискання кнопки</small><span class="n">0</span></div>
+      </div>
+      <div style="margin-top:10px" class="hint">Активність</div>
+      <div class="bar"><div id="act"></div></div>
+    </section>
+    <section>
+      <h2>Останній сирий пакет</h2>
+      <div id="raw">—</div>
+    </section>
+    <section class="hint">
+      Закрийте Żappka на телефоні: капсула приймає лише одне зʼєднання.
+    </section>
+  </div>
+</main>
+<script src="triki.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const N = 260; // ~5 s of history at 52 Hz
+const hist = { gyro:[], acc:[], der:[] };
+const gest = new TrikiGestures();
+const counts = { jump:0, step:0, swing:0, press:0 };
+let last = null, dirty = false, rec = null;
+
+Triki.on('state', s => {
+  $('dot').className = s.state;
+  $('status').textContent = {
+    connecting:'Підключаюсь…', connected:`Підключено: ${s.name}. Покрутіть, потрусіть, натисніть!`,
+    reconnecting:`Звʼязок втрачено, пробую ще раз (${s.detail})…`, disconnected:'Відʼєднано. Натисніть кнопку на Triki і «Під\'єднати».',
+  }[s.state] || s.state;
+});
+Triki.on('battery', b => $('bat').textContent = b + '%');
+Triki.on('raw', b => { $('raw').textContent = Array.from(b, x => x.toString(16).padStart(2,'0')).join(' ') + `  (${b.length} B)`; });
+Triki.on('press', () => { $('btn').classList.add('down'); bump('press'); });
+Triki.on('release', () => $('btn').classList.remove('down'));
+Triki.on('frame', f => {
+  last = f; dirty = true;
+  push(hist.gyro, f.gyro); push(hist.acc, f.accel); push(hist.der, [f.aMag, f.linMag, f.yaw / 300]);
+  for (const e of gest.feed(f)) bump(e.type);
+  if (rec) rec.push([Math.round(f.t), ...f.gyro.map(v=>v.toFixed(2)), ...f.accel.map(v=>v.toFixed(4)), f.button?1:0].join(','));
+});
+function applyEase(level){
+  gest.setEase(level); localStorage.setItem('trikiEase', gest.level);
+  $('ease').value = gest.level; $('easeName').textContent = TRIKI_EASE[gest.level].name;
+  const T = gest.T;
+  $('tjump').textContent = `Стрибок (|a| > ${T.jumpPeak.toFixed(2)} g або невагомість < ${T.freefall.toFixed(2)} g)`;
+  $('tstep').textContent = `Крок / тупіт (|a| > ${T.stepPeak.toFixed(2)} g)`;
+  $('tswing').textContent = `Змах мечем (> ${Math.round(T.swing)} °/с)`;
+}
+$('ease').oninput = e => applyEase(+e.target.value);
+applyEase(gest.level);
+function push(arr, v){ arr.push(v); if (arr.length > N) arr.shift(); }
+function bump(type){ counts[type]++; const el = $('g'+type); el.querySelector('.n').textContent = counts[type]; el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 120); }
+
+$('connBtn').onclick = async () => {
+  try { await Triki.connect({ any: $('any').checked }); gest.reset(); }
+  catch (e) { if (e.name !== 'NotFoundError') $('status').textContent = 'Помилка: ' + e.message; else $('status').textContent = 'Пристрій не вибрано. Натисніть кнопку на Triki, щоб розбудити, і спробуйте ще раз.'; }
+};
+$('discBtn').onclick = () => Triki.disconnect();
+$('zeroBtn').onclick = () => gest.setReference(last);
+$('recBtn').onclick = () => {
+  const b = $('recBtn');
+  if (!rec) { rec = ['t_ms,gyro_x,gyro_y,gyro_z,acc_x,acc_y,acc_z,button']; b.classList.add('on'); b.textContent = '⏹ Зберегти CSV'; return; }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([rec.join('\n')], { type:'text/csv' }));
+  a.download = `triki-${new Date().toISOString().replace(/[:.]/g,'-')}.csv`; a.click();
+  rec = null; b.classList.remove('on'); b.textContent = '⏺ Запис CSV';
+};
+
+const COLORS = ['#ff6b6b', '#4fd171', '#5ab0ff'];
+function chart(cv, rows, minRange, refLines = [0]){
+  const W = cv.clientWidth, H = cv.clientHeight;
+  if (cv.width !== W * devicePixelRatio) { cv.width = W * devicePixelRatio; cv.height = H * devicePixelRatio; }
+  const g = cv.getContext('2d'); g.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0); g.clearRect(0,0,W,H);
+  let m = minRange; for (const r of rows) for (const v of r) m = Math.max(m, Math.abs(v));
+  const y = v => H/2 - v / m * (H/2 - 6);
+  g.strokeStyle = '#2a3a31'; g.lineWidth = 1; g.fillStyle = '#8fa89a'; g.font = '11px system-ui';
+  for (const r of refLines) { g.beginPath(); g.moveTo(0, y(r)); g.lineTo(W, y(r)); g.stroke(); }
+  g.fillText('+' + m.toFixed(m < 10 ? 1 : 0), 4, 12); g.fillText('−' + m.toFixed(m < 10 ? 1 : 0), 4, H - 4);
+  for (let k = 0; k < 3; k++) {
+    g.strokeStyle = COLORS[k]; g.lineWidth = 1.6; g.beginPath();
+    rows.forEach((r, i) => { const x = i / (N - 1) * W; i ? g.lineTo(x, y(r[k])) : g.moveTo(x, y(r[k])); });
+    g.stroke();
+  }
+}
+const fmt = (v, d) => (v >= 0 ? '+' : '') + v.toFixed(d);
+function draw(){
+  $('hz').textContent = Triki.rate;
+  if (dirty && last) {
+    dirty = false;
+    chart($('cGyro'), hist.gyro, 50);
+    chart($('cAcc'), hist.acc, 1.2, [0, 1, -1]);
+    chart($('cDer'), hist.der, 1.5, [0, 1]);
+    $('nGyro').innerHTML = last.gyro.map((v,i) => `<span class="${'xyz'[i]}">${'xyz'[i]} ${fmt(v,0)}</span>`).join('');
+    $('nAcc').innerHTML = last.accel.map((v,i) => `<span class="${'xyz'[i]}">${'xyz'[i]} ${fmt(v,2)}</span>`).join('');
+    $('pose').textContent = last.pose;
+    $('tilt').textContent = gest.tilt.toFixed(0) + '°';
+    $('yaw').textContent = gest.yawDeg.toFixed(0) + '°';
+    $('still').textContent = gest.stillFor.toFixed(1) + ' с';
+    $('act').style.width = Math.min(100, gest.activity * 100) + '%';
+  }
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>
